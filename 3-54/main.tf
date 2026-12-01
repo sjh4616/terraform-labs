@@ -3,6 +3,7 @@ resource "local_file" "abc" {
     a = "content a"
     b = "content b"
   }
+
   content  = each.value
   filename = "${path.module}/file_${each.key}.txt"
 }
