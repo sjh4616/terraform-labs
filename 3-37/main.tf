@@ -1,9 +1,6 @@
-variable "my_password" {
-  default = "password123"
-  sensitive = true
-}
+variable "my_var" {}
 
 resource "local_file" "abc" {
-  content  = var.my_password
+  content  = var.my_var
   filename = "${path.module}/abc.txt"
 }
