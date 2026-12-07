@@ -29,4 +29,4 @@ resource "aws_subnet" "private_subnet" {
   }
 }
 
-# 4. Internet Gateway 생성
+# 4. Internet Gateway 생성 
