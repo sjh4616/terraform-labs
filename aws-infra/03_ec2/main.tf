@@ -20,9 +20,12 @@ resource "aws_instance" "original_instance" {
                 apt-get install -y --reinstall ca-certificates
                 update-ca-certificates --fresh
 
-                # 2. 
-                sudo systemctl enable amazon-ssm-agent
-                sudo systemctl start amazon-ssm-agent
+                # 2. SSM Agent 설치 및 시작
+                if ! snap list amazon-ssm-agent >/dev/null 2>&1; then
+                  sudo snap install amazon-ssm-agent --classic
+                fi
+                sudo systemctl enable snap.amazon-ssm-agent.amazon-ssm-agent.service
+                sudo systemctl start snap.amazon-ssm-agent.amazon-ssm-agent.service
 
                 # 2. AWS CLI v2 설치
                 cd /tmp
@@ -49,6 +52,22 @@ resource "aws_instance" "original_instance" {
     }
 }
 
-output "public_ip" {
-    value = aws_instance.original_instance.public_ip
+# 2. 설치 완료 대기
+resource "null_resource" "wait_for_installation" {
+    depends_on = [aws_instance.original_instance]
+
+    provisioner "local-exec" {
+        command = "sleep 240" # 4분 대기
+    }
+}
+
+# 3. AMI 생성
+resource "aws_ami_from_instance" "original_instance_ami" {
+    depends_on = [null_resource.wait_for_installation]
+    name = "${var.prefix}-original-instance-ami"
+    source_instance_id = aws_instance.original_instance.id
+    snapshot_without_reboot = true
+    tags = {
+        Name = "${var.prefix}-original-instance-ami"
+    }
 }

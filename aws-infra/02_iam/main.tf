@@ -1,7 +1,4 @@
-# EC2 접근 권한, Code Deploy Service 실행 권한, S3 접근 권한
-# SSM Agent 설치 및 실행 권한
-
-# 1. EC2 에서 S3 접근 권한
+# 1. EC2 역할 생성: SSM, S3 접근용
 resource "aws_iam_role" "ec2_role" {
   name        = "${var.prefix}-ec2-role"
   
@@ -55,6 +52,7 @@ resource "aws_iam_role" "code_deploy_role" {
   })
 }
 
+# 6. Code Deploy 정책 연결
 resource "aws_iam_role_policy_attachment" "code_deploy_policy_attachment" {
   role       = aws_iam_role.code_deploy_role.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole"
